@@ -1,0 +1,119 @@
+_G.FishMonstersInstantCatch = true -- Ubah ke false untuk mematikan bot
+
+-- Jeda awal 3 detik agar Anda bisa menutup GUI Delta Executor dengan aman
+task.wait(3)
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local VirtualInputManager = game:GetService("VirtualInputManager")
+
+local playerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+print("[✓] Delta Turbo Hybrid V11 Mod V2 Aktif!")
+print("[*] Logika Baru: Tahan Lempar 1.5s & Respon Instan Saat Tap-Tap Hilang Dimuat.")
+
+-- Fungsi Utama: Mengunci posisi tengah tombol joran pancing bulat di layar
+local function getFishingButtonPosition()
+    local touchGui = playerGui:FindFirstChild("TouchGui")
+    if touchGui then
+        local controlFrame = touchGui:FindFirstChild("TouchControlFrame")
+        if controlFrame then
+            for _, btn in ipairs(controlFrame:GetChildren()) do
+                if btn:IsA("ImageButton") and btn.Visible and btn.AbsolutePosition.X > (workspace.CurrentCamera.ViewportSize.X / 2) then
+                    return btn.AbsolutePosition.X + (btn.AbsoluteSize.X / 2), btn.AbsolutePosition.Y + (btn.AbsoluteSize.Y / 2)
+                end
+            end
+        end
+    end
+    -- Koordinat cadangan jika tombol tidak terdeteksi otomatis (83.5% X, 71% Y)
+    local viewport = workspace.CurrentCamera.ViewportSize
+    return viewport.X * 0.835, viewport.Y * 0.710
+end
+
+-- Deteksi Instan Berkecepatan Tinggi untuk Teks "Tap Tap !!"
+local function isTapTapUIActive()
+    if not playerGui then return false end
+    for _, gui in ipairs(playerGui:GetChildren()) do
+        if gui:IsA("ScreenGui") and gui.Enabled then
+            for _, descendant in ipairs(gui:GetDescendants()) do
+                if descendant:IsA("TextLabel") and descendant.Visible then
+                    local text = string.lower(descendant.Text)
+                    if string.find(text, "tap") or string.find(text, "!!") then
+                        local parentFrame = descendant:FindFirstAncestorOfClass("Frame") or descendant.Parent
+                        if parentFrame and parentFrame.Visible then
+                            return true -- UI aktif
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return false
+end
+
+-- Variabel penanda status global untuk sinkronisasi antar Jalur
+local minigameJustFinished = false
+
+-- [JALUR A] Khusus Spam Klik Menarik Ikan (Menggunakan Koordinat Tombol Lempar)
+task.spawn(function()
+    while _G.FishMonstersInstantCatch do
+        if isTapTapUIActive() then
+            print("[!] Sinyal Gigitan Masuk! Menarik di Posisi Tombol Utama...")
+            local clickX, clickY = getFishingButtonPosition()
+            
+            -- Hajar spam klik tepat pada tata letak tombol melempar selama kata "tap-tap" ada
+            while isTapTapUIActive() and _G.FishMonstersInstantCatch do
+                VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, true, game, 1)
+                VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, false, game, 1)
+                task.wait() -- Kecepatan maksimum frame rate
+            end
+            
+            print("[✓] Monster selesai ditarik / Kata 'tap-tap' menghilang.")
+            minigameJustFinished = true -- Beri sinyal ke Jalur B bahwa minigame baru saja selesai
+        end
+        task.wait(0.001)
+    end
+end)
+
+-- [JALUR B] Khusus Mengatur Lempar Umpan Otomatis (Logika Pengkondisian Baru)
+task.spawn(function()
+    local lastCastTime = 0
+    
+    while _G.FishMonstersInstantCatch do
+        -- Pastikan alat pancing selalu dipegang (Auto-Equip)
+        local char = LocalPlayer.Character
+        if char then
+            local tool = char:FindFirstChildOfClass("Tool")
+            if not tool then
+                local backpackTool = LocalPlayer.Backpack:FindFirstChildOfClass("Tool")
+                if backpackTool then
+                    char:FindFirstChildOfClass("Humanoid"):EquipTool(backpackTool)
+                end
+            end
+        end
+
+        local isFishingMinigameActive = isTapTapUIActive()
+        
+        -- Aksi dipicu jika tidak ada minigame aktif ATAU minigame baru saja menghilang
+        if not isFishingMinigameActive then
+            if minigameJustFinished or (os.time() - lastCastTime > 5) then
+                if minigameJustFinished then
+                    print("[*] Deteksi: 'Tap-tap' menghilang! Langsung melempar umpan kembali...")
+                    minigameJustFinished = false -- Reset status penanda
+                else
+                    print("[*] Karakter Idle. Memulai Pelemparan Umpan Berkala...")
+                end
+                
+                local clickX, clickY = getFishingButtonPosition()
+                
+                -- Tahan tepat 1.5 detik sesuai permintaan Anda, lalu lepaskan (berhenti)
+                VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, true, game, 1)
+                task.wait(1.5)
+                VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, false, game, 1)
+                
+                lastCastTime = os.time() -- Kunci waktu lemparan terbaru
+            end
+        end
+        task.wait(0.1) -- Pengecekan status lempar ulang dibuat lebih responsif (0.1 detik)
+    end
+end)
