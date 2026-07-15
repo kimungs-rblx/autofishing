@@ -1,4 +1,4 @@
-_G.FishMonstersInstantCatch = true -- Status awal aktif saat dieksekusi
+_G.FishMonstersInstantCatch = true -- Status awal aktif setelah GUI muncul
 
 -- Jeda awal 3 detik agar Anda bisa menutup GUI Delta Executor dengan aman
 task.wait(3)
@@ -7,14 +7,15 @@ local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 local VirtualInputManager = game:GetService("VirtualInputManager")
 local VirtualUser = game:GetService("VirtualUser")
-local UserInputService = game:GetService("UserInputService")
 local CoreGui = game:GetService("CoreGui")
 
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
 
-print("[✓] Delta Turbo Mod V6 Aktif dengan Tombol On/Off!")
+print("[✓] Script Baru Fish & Monster Mod V7 Aktif!")
 
--- [FITUR ANTI-AFK] Selalu aktif di background agar tidak disconnect
+-- ====================================================================
+-- [1. FITUR ANTI-AFK] - Selalu Aktif Mencegah Disconnect
+-- ====================================================================
 LocalPlayer.Idled:Connect(function()
     VirtualUser:Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
     task.wait(1)
@@ -22,58 +23,54 @@ LocalPlayer.Idled:Connect(function()
 end)
 
 -- ====================================================================
--- [PEMBUATAN GUI TOMBOL ON/OFF]
+-- [2. PEMBUATAN UI BULAT KECIL ON/OFF] - Muncul Pertama Kali Saat Eksekusi
 -- ====================================================================
--- Hapus GUI lama jika script dieksekusi ulang agar tidak menumpuk
-if CoreGui:FindFirstChild("FishMonsterToggleGui") then
-    CoreGui["FishMonsterToggleGui"]:Destroy()
+if CoreGui:FindFirstChild("FishMonsterCircleGui") then
+    CoreGui["FishMonsterCircleGui"]:Destroy()
 end
 
-local ToggleGui = Instance.new("ScreenGui")
-local ToggleButton = Instance.new("TextButton")
+local CircleGui = Instance.new("ScreenGui")
+local CircleButton = Instance.new("TextButton")
 local UICorner = Instance.new("UICorner")
 
-ToggleGui.Name = "FishMonsterToggleGui"
-ToggleGui.Parent = CoreGui
-ToggleGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+CircleGui.Name = "FishMonsterCircleGui"
+CircleGui.Parent = CoreGui
+CircleGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
--- Desain tombol hitam kecil (Ukuran 80x35 pixel)
-ToggleButton.Name = "ToggleButton"
-ToggleButton.Parent = ToggleGui
-ToggleButton.BackgroundColor3 = Color3.fromRGB(20, 20, 20) -- Warna Hitam Gelap
-ToggleButton.Position = UDim2.new(0.05, 0, 0.15, 0) -- Posisi di kiri atas layar (bisa digeser lewat script)
-ToggleButton.Size = UDim2.new(0, 80, 0, 35)
-ToggleButton.Font = Enum.Font.SourceSansBold
-ToggleButton.Text = "ON"
-ToggleButton.TextColor3 = Color3.fromRGB(0, 255, 100) -- Teks hijau saat ON
-ToggleButton.TextSize = 16.000
-ToggleButton.Active = true
-ToggleButton.Draggable = true -- Tombol bisa Anda seret/pindahkan posisinya di layar
+-- Desain Tombol Bulat Kecil Warna Hitam (Ukuran Sama Sisi 50x50 Pixel)
+CircleButton.Name = "CircleButton"
+CircleButton.Parent = CircleGui
+CircleButton.BackgroundColor3 = Color3.fromRGB(15, 15, 15) -- Hitam Pekat
+CircleButton.Position = UDim2.new(0.05, 0, 0.20, 0) -- Di kiri atas layar
+CircleButton.Size = UDim2.new(0, 50, 0, 50)
+CircleButton.Font = Enum.Font.SourceSansBold
+CircleButton.Text = "ON"
+CircleButton.TextColor3 = Color3.fromRGB(0, 255, 120) -- Teks Hijau
+CircleButton.TextSize = 16.000
+CircleButton.Active = true
+CircleButton.Draggable = true -- Bisa digeser/diseret pakai jari di layar HP
 
-UICorner.CornerRadius = UDim.new(0, 6) -- Membuat sudut tombol sedikit melengkung
-UICorner.Parent = ToggleButton
+UICorner.CornerRadius = UDim.new(1, 0) -- Membuat lingkaran sempurna (Bulat)
+UICorner.Parent = CircleButton
 
--- Fungsi Klik Tombol Ganti Status ON/OFF
-ToggleButton.MouseButton1Click:Connect(function()
+-- Logika Tombol ON/OFF Saat Diklik
+CircleButton.MouseButton1Click:Connect(function()
     _G.FishMonstersInstantCatch = not _G.FishMonstersInstantCatch
     if _G.FishMonstersInstantCatch then
-        ToggleButton.Text = "ON"
-        ToggleButton.TextColor3 = Color3.fromRGB(0, 255, 100) -- Hijau
-        print("[!] Script Diaktifkan Kembali.")
+        CircleButton.Text = "ON"
+        CircleButton.TextColor3 = Color3.fromRGB(0, 255, 120) -- Hijau
     else
-        ToggleButton.Text = "OFF"
-        ToggleButton.TextColor3 = Color3.fromRGB(255, 50, 50) -- Merah
-        print("[!] Script Dimatikan Sementara.")
+        CircleButton.Text = "OFF"
+        CircleButton.TextColor3 = Color3.fromRGB(255, 60, 60) -- Merah
     end
 end)
--- ====================================================================
 
--- [ANTI ICON MOUSE & PAKSA ANALOG]
+-- ====================================================================
+-- [3. PAKSA MUNCULKAN TOMBOL ANALOG & LOMPAT]
+-- ====================================================================
 task.spawn(function()
     while true do
-        -- Hanya berjalan jika status script sedang ON
         if _G.FishMonstersInstantCatch then
-            -- 1. Paksa Tampilkan Analog dan Tombol Lompat
             local touchGui = playerGui:FindFirstChild("TouchGui")
             if touchGui then
                 if not touchGui.Enabled then
@@ -84,6 +81,7 @@ task.spawn(function()
                     if not controlFrame.Visible then
                         controlFrame.Visible = true
                     end
+                    -- Paksa semua object analog dan tombol lompat di dalamnya terlihat
                     for _, child in ipairs(controlFrame:GetChildren()) do
                         if child:IsA("GuiObject") and not child.Visible then
                             child.Visible = true
@@ -91,28 +89,26 @@ task.spawn(function()
                     end
                 end
             end
-            
-            -- 2. Matikan Icon Mouse / Cursor
-            if UserInputService.MouseIconEnabled then
-                UserInputService.MouseIconEnabled = false
-            end
         end
-        task.wait(0.5)
+        task.wait(0.5) -- Pengecekan ringan setiap setengah detik
     end
 end)
 
--- Deteksi Instan Berkecepatan Tinggi untuk Teks "Tap Tap !!"
+-- ====================================================================
+-- [4. DETEKSI TEKS "TAP-TAP" & AUTO FISHING]
+-- ====================================================================
 local function isTapTapUIActive()
     if not playerGui then return false end
     for _, gui in ipairs(playerGui:GetChildren()) do
-        if gui:IsA("ScreenGui") and gui.Enabled and gui.Name ~= "TouchGui" and gui.Name ~= "FishMonsterToggleGui" then
+        -- Lewati TouchGui dan UI Tombol kita agar tidak bentrok
+        if gui:IsA("ScreenGui") and gui.Enabled and gui.Name ~= "TouchGui" and gui.Name ~= "FishMonsterCircleGui" then
             for _, descendant in ipairs(gui:GetDescendants()) do
                 if descendant:IsA("TextLabel") and descendant.Visible then
                     local text = string.lower(descendant.Text)
                     if string.find(text, "tap") or string.find(text, "!!") then
                         local parentFrame = descendant:FindFirstAncestorOfClass("Frame") or descendant.Parent
                         if parentFrame and parentFrame.Visible then
-                            return true 
+                            return true -- Teks Tap-Tap ditemukan aktif
                         end
                     end
                 end
@@ -122,25 +118,23 @@ local function isTapTapUIActive()
     return false
 end
 
--- [JALUR UTAMA] Hanya Spam Klik Menarik Ikan saat Tap-Tap Aktif & Status ON
+-- Jalur Utama Eksekusi Klik Joran
 task.spawn(function()
     while true do
+        -- Hanya berjalan jika status ON dan ada teks "Tap-Tap" di layar
         if _G.FishMonstersInstantCatch and isTapTapUIActive() then
-            print("[!] Sinyal Gigitan Masuk! Mulai menarik ikan...")
-            
+            -- Koordinat klik aman di sisi kanan tengah layar (Jauh dari jangkauan analog kiri)
             local viewport = workspace.CurrentCamera.ViewportSize
             local clickX = viewport.X * 0.75
             local clickY = viewport.Y * 0.50
             
-            -- Jalankan spam klik selama kata tap ada DAN status tombol masih ON [1]
+            -- Lakukan klik secara terus-menerus
             while _G.FishMonstersInstantCatch and isTapTapUIActive() do
                 VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, true, game, 1)
                 VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, false, game, 1)
-                task.wait()
+                task.wait() -- Kecepatan maksimal frame rate perangkat
             end
-            
-            print("[✓] Siklus penarikan selesai / dihentikan.")
         end
-        task.wait(0.01)
+        task.wait(0.01) -- Jeda kecil siklus pencarian demi stabilitas game
     end
 end)
