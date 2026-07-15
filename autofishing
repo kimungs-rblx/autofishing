@@ -6,21 +6,35 @@ task.wait(3)
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 local VirtualInputManager = game:GetService("VirtualInputManager")
+local VirtualUser = game:GetService("VirtualUser")
 
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
 
-print("[✓] Delta Turbo Hybrid V11 Mod V2 Aktif!")
-print("[*] Logika Baru: Tahan Lempar 1.5s & Respon Instan Saat Tap-Tap Hilang Dimuat.")
+print("[✓] Delta Turbo Hybrid V11 Mod V3 Aktif!")
+print("[*] Perbaikan: Masalah Tombol Analog & Lompat Hilang Teratasi.")
+print("[*] Fitur Tambahan: Anti-AFK Aktif.")
 
--- Fungsi Utama: Mengunci posisi tengah tombol joran pancing bulat di layar
+-- [FITUR ANTI-AFK] Mencegah Disconnect setelah 20 Menit Idle
+LocalPlayer.Idled:Connect(function()
+    VirtualUser:Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+    task.wait(1)
+    VirtualUser:Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+    print("[!] Anti-AFK dipicu: Karakter tetap aktif!")
+end)
+
+-- Fungsi Utama: Mengunci posisi tanpa merusak atau menyembunyikan struktur TouchGui
 local function getFishingButtonPosition()
     local touchGui = playerGui:FindFirstChild("TouchGui")
     if touchGui then
         local controlFrame = touchGui:FindFirstChild("TouchControlFrame")
         if controlFrame then
+            -- Melakukan pengecekan aman tanpa mengubah properti UI bawaan game
             for _, btn in ipairs(controlFrame:GetChildren()) do
                 if btn:IsA("ImageButton") and btn.Visible and btn.AbsolutePosition.X > (workspace.CurrentCamera.ViewportSize.X / 2) then
-                    return btn.AbsolutePosition.X + (btn.AbsoluteSize.X / 2), btn.AbsolutePosition.Y + (btn.AbsoluteSize.Y / 2)
+                    -- Hindari mendeteksi tombol lompat (JumpButton biasanya berada di kanan bawah)
+                    if btn.Name ~= "JumpButton" then
+                        return btn.AbsolutePosition.X + (btn.AbsoluteSize.X / 2), btn.AbsolutePosition.Y + (btn.AbsoluteSize.Y / 2)
+                    end
                 end
             end
         end
@@ -34,7 +48,8 @@ end
 local function isTapTapUIActive()
     if not playerGui then return false end
     for _, gui in ipairs(playerGui:GetChildren()) do
-        if gui:IsA("ScreenGui") and gui.Enabled then
+        -- Pastikan tidak memeriksa TouchGui agar analog/tombol lompat tidak error
+        if gui:IsA("ScreenGui") and gui.Enabled and gui.Name ~= "TouchGui" then
             for _, descendant in ipairs(gui:GetDescendants()) do
                 if descendant:IsA("TextLabel") and descendant.Visible then
                     local text = string.lower(descendant.Text)
@@ -87,7 +102,10 @@ task.spawn(function()
             if not tool then
                 local backpackTool = LocalPlayer.Backpack:FindFirstChildOfClass("Tool")
                 if backpackTool then
-                    char:FindFirstChildOfClass("Humanoid"):EquipTool(backpackTool)
+                    local humanoid = char:FindFirstChildOfClass("Humanoid")
+                    if humanoid then
+                        humanoid:EquipTool(backpackTool)
+                    end
                 end
             end
         end
