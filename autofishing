@@ -1,7 +1,4 @@
-_G.FishMonstersInstantCatch = true -- Status awal aktif setelah GUI muncul
-
--- Jeda awal 3 detik agar Anda bisa menutup GUI Delta Executor dengan aman
-task.wait(3)
+_G.FishMonstersInstantCatch = true -- Otomatis langsung ON saat pertama kali dieksekusi
 
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
@@ -11,19 +8,53 @@ local CoreGui = game:GetService("CoreGui")
 
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
 
-print("[✓] Script Baru Fish & Monster Mod V7 Aktif!")
+-- Variabel penanda lemparan pemicu awal
+local triggerInitialCast = false
 
 -- ====================================================================
--- [1. FITUR ANTI-AFK] - Selalu Aktif Mencegah Disconnect
+-- [1. INTRO TEKS DI TENGAH LAYAR] - Besar, Tebal, dan Sangat Rapat
 -- ====================================================================
-LocalPlayer.Idled:Connect(function()
-    VirtualUser:Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
-    task.wait(1)
-    VirtualUser:Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
-end)
+if CoreGui:FindFirstChild("FishMonsterIntroGui") then
+    CoreGui["FishMonsterIntroGui"]:Destroy()
+end
+
+local IntroGui = Instance.new("ScreenGui")
+local IntroFrame = Instance.new("Frame")
+local TitleLabel = Instance.new("TextLabel")
+local CreditLabel = Instance.new("TextLabel")
+
+IntroGui.Name = "FishMonsterIntroGui"
+IntroGui.Parent = CoreGui
+
+IntroFrame.Name = "IntroFrame"
+IntroFrame.Parent = IntroGui
+IntroFrame.BackgroundTransparency = 1.000
+IntroFrame.Position = UDim2.new(0.5, -250, 0.4, -60)
+IntroFrame.Size = UDim2.new(0, 500, 0, 120)
+
+TitleLabel.Name = "TitleLabel"
+TitleLabel.Parent = IntroFrame
+TitleLabel.BackgroundTransparency = 1.000
+TitleLabel.Size = UDim2.new(1, 0, 0.5, 0)
+TitleLabel.Font = Enum.Font.SourceSansBold
+TitleLabel.Text = "Auto Fishing Makro!"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+TitleLabel.TextSize = 42.000
+TitleLabel.TextWrapped = true
+
+CreditLabel.Name = "CreditLabel"
+CreditLabel.Parent = IntroFrame
+CreditLabel.BackgroundTransparency = 1.000
+CreditLabel.Position = UDim2.new(0, 0, 0.38, 0) 
+CreditLabel.Size = UDim2.new(1, 0, 0.5, 0)
+CreditLabel.Font = Enum.Font.SourceSansBold
+CreditLabel.Text = "@kimungs"
+CreditLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+CreditLabel.TextSize = 32.000
+CreditLabel.TextWrapped = true
 
 -- ====================================================================
--- [2. PEMBUATAN UI BULAT KECIL ON/OFF] - Muncul Pertama Kali Saat Eksekusi
+-- [2. PEMBUATAN UI BULAT KECIL ON/OFF]
 -- ====================================================================
 if CoreGui:FindFirstChild("FishMonsterCircleGui") then
     CoreGui["FishMonsterCircleGui"]:Destroy()
@@ -37,78 +68,91 @@ CircleGui.Name = "FishMonsterCircleGui"
 CircleGui.Parent = CoreGui
 CircleGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
--- Desain Tombol Bulat Kecil Warna Hitam (Ukuran Sama Sisi 50x50 Pixel)
 CircleButton.Name = "CircleButton"
 CircleButton.Parent = CircleGui
-CircleButton.BackgroundColor3 = Color3.fromRGB(15, 15, 15) -- Hitam Pekat
-CircleButton.Position = UDim2.new(0.05, 0, 0.20, 0) -- Di kiri atas layar
+CircleButton.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+CircleButton.Position = UDim2.new(0.05, 0, 0.20, 0)
 CircleButton.Size = UDim2.new(0, 50, 0, 50)
 CircleButton.Font = Enum.Font.SourceSansBold
 CircleButton.Text = "ON"
-CircleButton.TextColor3 = Color3.fromRGB(0, 255, 120) -- Teks Hijau
+CircleButton.TextColor3 = Color3.fromRGB(0, 255, 120)
 CircleButton.TextSize = 16.000
 CircleButton.Active = true
-CircleButton.Draggable = true -- Bisa digeser/diseret pakai jari di layar HP
+CircleButton.Draggable = true
 
-UICorner.CornerRadius = UDim.new(1, 0) -- Membuat lingkaran sempurna (Bulat)
+UICorner.CornerRadius = UDim.new(1, 0)
 UICorner.Parent = CircleButton
 
--- Logika Tombol ON/OFF Saat Diklik
+-- Fungsi aman memegang joran
+local function safeEquipRod()
+    local character = LocalPlayer.Character
+    if character then
+        local currentTool = character:FindFirstChildOfClass("Tool")
+        if not currentTool then
+            local backpack = LocalPlayer:FindFirstChild("Backpack")
+            if backpack then
+                local rodInBackpack = backpack:FindFirstChildOfClass("Tool")
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                if rodInBackpack and humanoid then
+                    humanoid:EquipTool(rodInBackpack)
+                    task.wait(0.2)
+                end
+            end
+        end
+    end
+end
+
 CircleButton.MouseButton1Click:Connect(function()
     _G.FishMonstersInstantCatch = not _G.FishMonstersInstantCatch
     if _G.FishMonstersInstantCatch then
         CircleButton.Text = "ON"
-        CircleButton.TextColor3 = Color3.fromRGB(0, 255, 120) -- Hijau
+        CircleButton.TextColor3 = Color3.fromRGB(0, 255, 120)
+        task.spawn(function()
+            safeEquipRod()
+            triggerInitialCast = true
+        end)
     else
         CircleButton.Text = "OFF"
-        CircleButton.TextColor3 = Color3.fromRGB(255, 60, 60) -- Merah
+        CircleButton.TextColor3 = Color3.fromRGB(255, 60, 60)
+        triggerInitialCast = false
     end
 end)
 
--- ====================================================================
--- [3. PAKSA MUNCULKAN TOMBOL ANALOG & LOMPAT]
--- ====================================================================
+-- Menunggu 5 detik intro di layar
+task.wait(5)
+IntroGui:Destroy()
+
+-- Jalankan lemparan awal otomatis setelah intro selesai
 task.spawn(function()
-    while true do
-        if _G.FishMonstersInstantCatch then
-            local touchGui = playerGui:FindFirstChild("TouchGui")
-            if touchGui then
-                if not touchGui.Enabled then
-                    touchGui.Enabled = true
-                end
-                local controlFrame = touchGui:FindFirstChild("TouchControlFrame")
-                if controlFrame then
-                    if not controlFrame.Visible then
-                        controlFrame.Visible = true
-                    end
-                    -- Paksa semua object analog dan tombol lompat di dalamnya terlihat
-                    for _, child in ipairs(controlFrame:GetChildren()) do
-                        if child:IsA("GuiObject") and not child.Visible then
-                            child.Visible = true
-                        end
-                    end
-                end
-            end
-        end
-        task.wait(0.5) -- Pengecekan ringan setiap setengah detik
-    end
+    safeEquipRod()
+    triggerInitialCast = true
+end)
+
+print("[✓] Script v0.01 remake Turbo Engine Aktif!")
+
+-- ====================================================================
+-- [3. FITUR ANTI-AFK] - Selalu Aktif Mencegah Disconnect
+-- ====================================================================
+LocalPlayer.Idled:Connect(function()
+    VirtualUser:Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+    task.wait(1)
+    VirtualUser:Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
 end)
 
 -- ====================================================================
--- [4. DETEKSI TEKS "TAP-TAP" & AUTO FISHING]
+-- [4. DETEKSI TEKS "TAP-TAP"]
 -- ====================================================================
 local function isTapTapUIActive()
     if not playerGui then return false end
     for _, gui in ipairs(playerGui:GetChildren()) do
-        -- Lewati TouchGui dan UI Tombol kita agar tidak bentrok
-        if gui:IsA("ScreenGui") and gui.Enabled and gui.Name ~= "TouchGui" and gui.Name ~= "FishMonsterCircleGui" then
+        if gui:IsA("ScreenGui") and gui.Enabled and gui.Name ~= "TouchGui" and gui.Name ~= "FishMonsterCircleGui" and gui.Name ~= "FishMonsterIntroGui" then
             for _, descendant in ipairs(gui:GetDescendants()) do
                 if descendant:IsA("TextLabel") and descendant.Visible then
                     local text = string.lower(descendant.Text)
                     if string.find(text, "tap") or string.find(text, "!!") then
                         local parentFrame = descendant:FindFirstAncestorOfClass("Frame") or descendant.Parent
                         if parentFrame and parentFrame.Visible then
-                            return true -- Teks Tap-Tap ditemukan aktif
+                            return true
                         end
                     end
                 end
@@ -118,23 +162,94 @@ local function isTapTapUIActive()
     return false
 end
 
--- Jalur Utama Eksekusi Klik Joran
+-- ====================================================================
+-- [5. LOGIKA UTAMA: TURBO-CLICKER MODE LAYAR + ANTI-STUCK CAST 25s]
+-- ====================================================================
 task.spawn(function()
-    while true do
-        -- Hanya berjalan jika status ON dan ada teks "Tap-Tap" di layar
-        if _G.FishMonstersInstantCatch and isTapTapUIActive() then
-            -- Koordinat klik aman di sisi kanan tengah layar (Jauh dari jangkauan analog kiri)
-            local viewport = workspace.CurrentCamera.ViewportSize
-            local clickX = viewport.X * 0.75
-            local clickY = viewport.Y * 0.50
+    local wasActiveLastCheck = false
+    local lastActivityTime = os.clock()
+
+    -- Mengunci koordinat tombol bulat gambar joran pancing di kanan bawah layar
+    local viewport = workspace.CurrentCamera.ViewportSize
+    local clickX = viewport.X * 0.85
+    local clickY = viewport.Y * 0.70
+
+    -- Skema perulangan loop 2 KALI (Tahan 1s, Jeda 0.3s)
+    local function executeDoubleCast()
+        for i = 1, 2 do
+            if not _G.FishMonstersInstantCatch then break end
             
-            -- Lakukan klik secara terus-menerus
-            while _G.FishMonstersInstantCatch and isTapTapUIActive() do
-                VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, true, game, 1)
-                VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, false, game, 1)
-                task.wait() -- Kecepatan maksimal frame rate perangkat
+            VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, true, game, 1)
+            task.wait(1.0)
+            VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, false, game, 1)
+            
+            if i < 2 then
+                task.wait(0.3)
             end
         end
-        task.wait(0.01) -- Jeda kecil siklus pencarian demi stabilitas game
+    end
+
+    while true do
+        if _G.FishMonstersInstantCatch then
+            
+            if triggerInitialCast then
+                triggerInitialCast = false
+                print("[*] Pemicu Awal: Melempar umpan pancing (2x Cast)...")
+                executeDoubleCast()
+                lastActivityTime = os.clock()
+            end
+
+            local currentActive = isTapTapUIActive()
+            
+            -- [KONDISI A - TURBO ENGINE] SPAM KLIK SUPER CEPAT TANPA LAG
+            if currentActive then
+                wasActiveLastCheck = true
+                lastActivityTime = os.clock()
+                
+                VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, true, game, 1)
+                VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, false, game, 1)
+            end
+            
+            -- [KONDISI B] JIKA SEBELUMNYA "TAP-TAP" ADA, LALU SEKARANG HILANG (IKAN TERTANGKAP)
+            if wasActiveLastCheck and not currentActive then
+                print("[!] Kata 'Tap-Tap' hilang. Mengamankan tangkapan dengan ekstra spam Turbo 1.2 detik...")
+                
+                local safetyEndTime = os.clock() + 1.2
+                while os.clock() < safetyEndTime and _G.FishMonstersInstantCatch do
+                    VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, true, game, 1)
+                    VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, false, game, 1)
+                    task.wait() -- Kecepatan clock rate tertinggi yang stabil di Roblox
+                end
+                
+                print("[!] Pengamanan selesai. Menunggu jeda aman melempar 0.5 detik...")
+                task.wait(0.5)
+                
+                safeEquipRod()
+                
+                print("[*] Jeda selesai. Memulai pelemparan umpan ulang (2x Cast)...")
+                executeDoubleCast()
+                
+                lastActivityTime = os.clock()
+                wasActiveLastCheck = false
+            end
+            
+            -- [SISTEM ANTI-STUCK CAST: TIMEOUT 25 DETIK]
+            if not currentActive and not wasActiveLastCheck then
+                if os.clock() - lastActivityTime > 25 then
+                    print("[!] ANTI-STUCK: Lebih dari 25 detik umpan macet/tersangkut! Melempar ulang...")
+                    
+                    safeEquipRod()
+                    executeDoubleCast()
+                    
+                    lastActivityTime = os.clock()
+                end
+            end
+            
+        else
+            wasActiveLastCheck = false
+            triggerInitialCast = false
+        end
+        
+        task.wait() -- Membuka batas loop utama ke kecepatan maksimum perangkat
     end
 end)
