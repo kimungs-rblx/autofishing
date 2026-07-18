@@ -1,147 +1,82 @@
-_G.FishMonstersInstantCatch = true -- Otomatis langsung ON saat pertama kali dieksekusi
+_G.FishMonstersInstantCatch = true
 
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 local VirtualInputManager = game:GetService("VirtualInputManager")
 local VirtualUser = game:GetService("VirtualUser")
 local CoreGui = game:GetService("CoreGui")
-
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
 
--- Variabel penanda lemparan pemicu awal
 local triggerInitialCast = false
 
 -- ====================================================================
--- [1. INTRO TEKS DI TENGAH LAYAR] - Besar, Tebal, dan Sangat Rapat
+-- [1. INTRO TEKS]
 -- ====================================================================
-if CoreGui:FindFirstChild("FishMonsterIntroGui") then
-    CoreGui["FishMonsterIntroGui"]:Destroy()
-end
-
-local IntroGui = Instance.new("ScreenGui")
-local IntroFrame = Instance.new("Frame")
-local TitleLabel = Instance.new("TextLabel")
-local CreditLabel = Instance.new("TextLabel")
-
-IntroGui.Name = "FishMonsterIntroGui"
-IntroGui.Parent = CoreGui
-
-IntroFrame.Name = "IntroFrame"
-IntroFrame.Parent = IntroGui
-IntroFrame.BackgroundTransparency = 1.000
-IntroFrame.Position = UDim2.new(0.5, -250, 0.4, -60)
-IntroFrame.Size = UDim2.new(0, 500, 0, 120)
-
-TitleLabel.Name = "TitleLabel"
-TitleLabel.Parent = IntroFrame
-TitleLabel.BackgroundTransparency = 1.000
-TitleLabel.Size = UDim2.new(1, 0, 0.5, 0)
-TitleLabel.Font = Enum.Font.SourceSansBold
-TitleLabel.Text = "Auto Fishing Makro!"
-TitleLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
-TitleLabel.TextSize = 42.000
-TitleLabel.TextWrapped = true
-
-CreditLabel.Name = "CreditLabel"
-CreditLabel.Parent = IntroFrame
-CreditLabel.BackgroundTransparency = 1.000
-CreditLabel.Position = UDim2.new(0, 0, 0.38, 0) 
-CreditLabel.Size = UDim2.new(1, 0, 0.5, 0)
-CreditLabel.Font = Enum.Font.SourceSansBold
-CreditLabel.Text = "@kimungs"
-CreditLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
-CreditLabel.TextSize = 32.000
-CreditLabel.TextWrapped = true
+if CoreGui:FindFirstChild("FishMonsterIntroGui") then CoreGui["FishMonsterIntroGui"]:Destroy() end
+local IntroGui = Instance.new("ScreenGui"); IntroGui.Name = "FishMonsterIntroGui"; IntroGui.Parent = CoreGui
+local IntroFrame = Instance.new("Frame", IntroGui); IntroFrame.Name = "IntroFrame"; IntroFrame.BackgroundTransparency = 1.000; IntroFrame.Position = UDim2.new(0.5, -250, 0.4, -60); IntroFrame.Size = UDim2.new(0, 500, 0, 120)
+local TitleLabel = Instance.new("TextLabel", IntroFrame); TitleLabel.Name = "TitleLabel"; TitleLabel.BackgroundTransparency = 1.000; TitleLabel.Size = UDim2.new(1, 0, 0.5, 0); TitleLabel.Font = Enum.Font.SourceSansBold; TitleLabel.Text = "Auto Fishing Makro!"; TitleLabel.TextColor3 = Color3.fromRGB(255, 0, 0); TitleLabel.TextSize = 42.000; TitleLabel.TextWrapped = true
+local CreditLabel = Instance.new("TextLabel", IntroFrame); CreditLabel.Name = "CreditLabel"; CreditLabel.BackgroundTransparency = 1.000; CreditLabel.Position = UDim2.new(0, 0, 0.38, 0); CreditLabel.Size = UDim2.new(1, 0, 0.5, 0); CreditLabel.Font = Enum.Font.SourceSansBold; CreditLabel.Text = "@kimungs"; CreditLabel.TextColor3 = Color3.fromRGB(255, 0, 0); CreditLabel.TextSize = 32.000; CreditLabel.TextWrapped = true
 
 -- ====================================================================
--- [2. PEMBUATAN UI BULAT KECIL ON/OFF]
+-- [2. UI BULAT]
 -- ====================================================================
-if CoreGui:FindFirstChild("FishMonsterCircleGui") then
-    CoreGui["FishMonsterCircleGui"]:Destroy()
-end
+if CoreGui:FindFirstChild("FishMonsterCircleGui") then CoreGui["FishMonsterCircleGui"]:Destroy() end
+local CircleGui = Instance.new("ScreenGui"); CircleGui.Name = "FishMonsterCircleGui"; CircleGui.Parent = CoreGui; CircleGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+local CircleButton = Instance.new("TextButton", CircleGui); CircleButton.Name = "CircleButton"; CircleButton.BackgroundColor3 = Color3.fromRGB(15, 15, 15); CircleButton.Position = UDim2.new(0.05, 0, 0.20, 0); CircleButton.Size = UDim2.new(0, 50, 0, 50); CircleButton.Font = Enum.Font.SourceSansBold; CircleButton.Text = "ON"; CircleButton.TextColor3 = Color3.fromRGB(0, 255, 120); CircleButton.TextSize = 16.000; CircleButton.Active = true; CircleButton.Draggable = true
+local UICorner = Instance.new("UICorner", CircleButton); UICorner.CornerRadius = UDim.new(1, 0)
 
-local CircleGui = Instance.new("ScreenGui")
-local CircleButton = Instance.new("TextButton")
-local UICorner = Instance.new("UICorner")
-
-CircleGui.Name = "FishMonsterCircleGui"
-CircleGui.Parent = CoreGui
-CircleGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-
-CircleButton.Name = "CircleButton"
-CircleButton.Parent = CircleGui
-CircleButton.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
-CircleButton.Position = UDim2.new(0.05, 0, 0.20, 0)
-CircleButton.Size = UDim2.new(0, 50, 0, 50)
-CircleButton.Font = Enum.Font.SourceSansBold
-CircleButton.Text = "ON"
-CircleButton.TextColor3 = Color3.fromRGB(0, 255, 120)
-CircleButton.TextSize = 16.000
-CircleButton.Active = true
-CircleButton.Draggable = true
-
-UICorner.CornerRadius = UDim.new(1, 0)
-UICorner.Parent = CircleButton
-
--- Fungsi aman memegang joran
+-- FUNGSI EQUIP ROD PRESISE
 local function safeEquipRod()
     local character = LocalPlayer.Character
-    if character then
-        local currentTool = character:FindFirstChildOfClass("Tool")
-        if not currentTool then
-            local backpack = LocalPlayer:FindFirstChild("Backpack")
-            if backpack then
-                local rodInBackpack = backpack:FindFirstChildOfClass("Tool")
-                local humanoid = character:FindFirstChildOfClass("Humanoid")
-                if rodInBackpack and humanoid then
-                    humanoid:EquipTool(rodInBackpack)
-                    task.wait(0.2)
-                end
-            end
-        end
+    if not character then return end
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    local backpack = LocalPlayer:FindFirstChild("Backpack")
+    if not humanoid or not backpack then return end
+    local currentTool = character:FindFirstChildOfClass("Tool")
+    if currentTool and string.find(string.upper(currentTool.Name), "ROD") then return end
+    local rodFound = nil
+    for _, item in pairs(backpack:GetChildren()) do
+        if item:IsA("Tool") and string.find(string.upper(item.Name), "ROD") then rodFound = item; break end
     end
+    if rodFound then humanoid:EquipTool(rodFound); task.wait(0.5) end
 end
 
 CircleButton.MouseButton1Click:Connect(function()
     _G.FishMonstersInstantCatch = not _G.FishMonstersInstantCatch
-    if _G.FishMonstersInstantCatch then
-        CircleButton.Text = "ON"
-        CircleButton.TextColor3 = Color3.fromRGB(0, 255, 120)
-        task.spawn(function()
-            safeEquipRod()
-            triggerInitialCast = true
-        end)
-    else
-        CircleButton.Text = "OFF"
-        CircleButton.TextColor3 = Color3.fromRGB(255, 60, 60)
-        triggerInitialCast = false
+    CircleButton.Text = _G.FishMonstersInstantCatch and "ON" or "OFF"
+    CircleButton.TextColor3 = _G.FishMonstersInstantCatch and Color3.fromRGB(0, 255, 120) or Color3.fromRGB(255, 60, 60)
+    if _G.FishMonstersInstantCatch then task.spawn(function() safeEquipRod(); triggerInitialCast = true end) else triggerInitialCast = false end
+end)
+
+task.wait(5)
+IntroGui:Destroy()
+task.spawn(function() safeEquipRod(); triggerInitialCast = true end)
+
+-- ====================================================================
+-- [3. ANTI-AFK & ANALOG]
+-- ====================================================================
+LocalPlayer.Idled:Connect(function()
+    VirtualUser:Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame); task.wait(1); VirtualUser:Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+end)
+
+task.spawn(function()
+    while true do
+        if _G.FishMonstersInstantCatch then
+            local touchGui = playerGui:FindFirstChild("TouchGui")
+            if touchGui then
+                touchGui.Enabled = true
+                local controlFrame = touchGui:FindFirstChild("TouchControlFrame")
+                if controlFrame then
+                    controlFrame.Visible = true
+                    for _, child in ipairs(controlFrame:GetChildren()) do if child:IsA("GuiObject") then child.Visible = true end end
+                end
+            end
+        end
+        task.wait(0.5)
     end
 end)
 
--- Menunggu 5 detik intro di layar
-task.wait(5)
-IntroGui:Destroy()
-
--- Jalankan lemparan awal otomatis setelah intro selesai
-task.spawn(function()
-    safeEquipRod()
-    triggerInitialCast = true
-end)
-
-print("[✓] Script v0.01 remake Turbo Engine Aktif!")
-
--- ====================================================================
--- [3. FITUR ANTI-AFK] - Selalu Aktif Mencegah Disconnect
--- ====================================================================
-LocalPlayer.Idled:Connect(function()
-    VirtualUser:Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
-    task.wait(1)
-    VirtualUser:Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
-end)
-
--- ====================================================================
--- [4. DETEKSI TEKS "TAP-TAP"]
--- ====================================================================
 local function isTapTapUIActive()
     if not playerGui then return false end
     for _, gui in ipairs(playerGui:GetChildren()) do
@@ -149,12 +84,7 @@ local function isTapTapUIActive()
             for _, descendant in ipairs(gui:GetDescendants()) do
                 if descendant:IsA("TextLabel") and descendant.Visible then
                     local text = string.lower(descendant.Text)
-                    if string.find(text, "tap") or string.find(text, "!!") then
-                        local parentFrame = descendant:FindFirstAncestorOfClass("Frame") or descendant.Parent
-                        if parentFrame and parentFrame.Visible then
-                            return true
-                        end
-                    end
+                    if (string.find(text, "tap") or string.find(text, "!!")) and (descendant:FindFirstAncestorOfClass("Frame") or descendant.Parent).Visible then return true end
                 end
             end
         end
@@ -163,93 +93,51 @@ local function isTapTapUIActive()
 end
 
 -- ====================================================================
--- [5. LOGIKA UTAMA: TURBO-CLICKER MODE LAYAR + ANTI-STUCK CAST 25s]
+-- [4. LOGIKA UTAMA]
 -- ====================================================================
 task.spawn(function()
     local wasActiveLastCheck = false
-    local lastActivityTime = os.clock()
-
-    -- Mengunci koordinat tombol bulat gambar joran pancing di kanan bawah layar
     local viewport = workspace.CurrentCamera.ViewportSize
-    local clickX = viewport.X * 0.85
-    local clickY = viewport.Y * 0.70
+    local clickX, clickY = viewport.X * 0.85, viewport.Y * 0.70
 
-    -- Skema perulangan loop 2 KALI (Tahan 1s, Jeda 0.3s)
     local function executeDoubleCast()
-        for i = 1, 2 do
-            if not _G.FishMonstersInstantCatch then break end
-            
-            VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, true, game, 1)
-            task.wait(1.0)
-            VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, false, game, 1)
-            
-            if i < 2 then
-                task.wait(0.3)
-            end
-        end
+        VirtualUser:Button1Up(Vector2.new(clickX, clickY))
+        task.wait(0.5)
+        VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, true, game, 1)
+        task.wait(1.0)
+        VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, false, game, 1)
+        task.wait(0.3)
+        VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, true, game, 1)
+        task.wait(1.0)
+        VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, false, game, 1)
     end
 
     while true do
+        task.wait(0.005)
         if _G.FishMonstersInstantCatch then
-            
             if triggerInitialCast then
                 triggerInitialCast = false
-                print("[*] Pemicu Awal: Melempar umpan pancing (2x Cast)...")
                 executeDoubleCast()
-                lastActivityTime = os.clock()
             end
 
             local currentActive = isTapTapUIActive()
-            
-            -- [KONDISI A - TURBO ENGINE] SPAM KLIK SUPER CEPAT TANPA LAG
             if currentActive then
                 wasActiveLastCheck = true
-                lastActivityTime = os.clock()
-                
                 VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, true, game, 1)
                 VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, false, game, 1)
-            end
-            
-            -- [KONDISI B] JIKA SEBELUMNYA "TAP-TAP" ADA, LALU SEKARANG HILANG (IKAN TERTANGKAP)
-            if wasActiveLastCheck and not currentActive then
-                print("[!] Kata 'Tap-Tap' hilang. Mengamankan tangkapan dengan ekstra spam Turbo 1.2 detik...")
-                
-                local safetyEndTime = os.clock() + 1.2
-                while os.clock() < safetyEndTime and _G.FishMonstersInstantCatch do
+            elseif wasActiveLastCheck and not currentActive then
+                for i = 1, 5 do
                     VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, true, game, 1)
                     VirtualInputManager:SendMouseButtonEvent(clickX, clickY, 0, false, game, 1)
-                    task.wait() -- Kecepatan clock rate tertinggi yang stabil di Roblox
+                    task.wait(0.1)
                 end
-                
-                print("[!] Pengamanan selesai. Menunggu jeda aman melempar 0.5 detik...")
-                task.wait(0.5)
-                
+                task.wait(1.5)
                 safeEquipRod()
-                
-                print("[*] Jeda selesai. Memulai pelemparan umpan ulang (2x Cast)...")
-                executeDoubleCast()
-                
-                lastActivityTime = os.clock()
                 wasActiveLastCheck = false
+                triggerInitialCast = true
             end
-            
-            -- [SISTEM ANTI-STUCK CAST: TIMEOUT 25 DETIK]
-            if not currentActive and not wasActiveLastCheck then
-                if os.clock() - lastActivityTime > 25 then
-                    print("[!] ANTI-STUCK: Lebih dari 25 detik umpan macet/tersangkut! Melempar ulang...")
-                    
-                    safeEquipRod()
-                    executeDoubleCast()
-                    
-                    lastActivityTime = os.clock()
-                end
-            end
-            
-        else
-            wasActiveLastCheck = false
-            triggerInitialCast = false
-        end
-        
-        task.wait() -- Membuka batas loop utama ke kecepatan maksimum perangkat
+        else wasActiveLastCheck = false; triggerInitialCast = false end
     end
 end)
+
+print("[✓] Script Auto-Fishing Aktif & Otomatis Lempar Ulang!")
